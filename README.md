@@ -44,6 +44,10 @@ upgrade or delete CRDs on `helm upgrade`/`helm uninstall`.
 | `manager.leaderElection.enabled` | `true` | Enable leader election |
 | `manager.enableNginxInstrumentation` | `true` | Enable nginx auto-instrumentation |
 | `serviceAccount.create` | `true` | Create the ServiceAccount |
+| `serviceAccount.automountServiceAccountToken` | `false` | `automountServiceAccountToken` on the ServiceAccount object |
+| `automountServiceAccountToken` | `false` | Automount the SA token into the manager pod |
+| `manager.projectedServiceAccountToken.enabled` | `true` | Mount an explicit projected SA token when automount is disabled |
+| `manager.projectedServiceAccountToken.expirationSeconds` | `3600` | Lifetime of the projected token |
 | `rbac.create` | `true` | Create RBAC resources |
 | `admissionWebhooks.create` | `true` | Create webhook configurations |
 | `admissionWebhooks.failurePolicy` | `Fail` | Failure policy for CRD webhooks |
@@ -54,6 +58,27 @@ upgrade or delete CRDs on `helm upgrade`/`helm uninstall`.
 
 See `values.yaml` for the full list (nodeSelector, tolerations, affinity,
 podAnnotations, securityContext, priorityClassName, service ports, ...).
+
+## ServiceAccount token
+
+Both the ServiceAccount and the manager pod set
+`automountServiceAccountToken: false` by default. Because the operator still
+needs to reach the Kubernetes API, the token is instead injected through an
+explicit projected volume at the standard in-cluster path
+(`/var/run/secrets/kubernetes.io/serviceaccount`), controlled by
+`manager.projectedServiceAccountToken`.
+
+To fall back to the kubelet default automount:
+
+```bash
+helm upgrade opentelemetry-operator . \
+  --set automountServiceAccountToken=true \
+  --set serviceAccount.automountServiceAccountToken=true
+```
+
+Disabling both `automountServiceAccountToken` and
+`manager.projectedServiceAccountToken.enabled` leaves the operator without API
+credentials and it will not start.
 
 ## Private registry
 

@@ -11,6 +11,13 @@ certificate. Make sure cert-manager is installed in the cluster:
 https://cert-manager.io/docs/installation/
 {{- end }}
 
+{{- if and (not .Values.automountServiceAccountToken) (not .Values.manager.projectedServiceAccountToken.enabled) }}
+
+WARNING: automountServiceAccountToken is false and
+manager.projectedServiceAccountToken.enabled is false, so the manager pod has no
+Kubernetes API credentials and will fail to start. Enable one of the two.
+{{- end }}
+
 To deploy a collector, create an OpenTelemetryCollector resource, e.g.:
 
   kubectl apply -f - <<EOF

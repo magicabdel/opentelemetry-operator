@@ -120,6 +120,16 @@ Image pull secrets: the user provided ones plus the chart-managed registry Secre
 {{- end }}
 
 {{/*
+Whether an explicit projected ServiceAccount token volume must be added
+(only needed when the token is not automounted). Returns "true" or "".
+*/}}
+{{- define "opentelemetry-operator.projectedTokenEnabled" -}}
+{{- if and (not .Values.automountServiceAccountToken) .Values.manager.projectedServiceAccountToken.enabled }}
+{{- true }}
+{{- end }}
+{{- end }}
+
+{{/*
 Manager image reference.
 */}}
 {{- define "opentelemetry-operator.image" -}}

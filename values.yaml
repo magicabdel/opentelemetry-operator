@@ -48,6 +48,17 @@ manager:
     secure: true
   # -- Enable nginx auto-instrumentation support.
   enableNginxInstrumentation: true
+  # -- When `automountServiceAccountToken` is false, provide the API credentials
+  # through an explicit projected volume mounted at the default in-cluster path.
+  # The operator needs to talk to the Kubernetes API, so keep this enabled
+  # unless the token is injected some other way.
+  projectedServiceAccountToken:
+    enabled: true
+    expirationSeconds: 3600
+
+# -- Automatically mount the ServiceAccount token into the manager pod.
+# Disabled by default for hardening; see `manager.projectedServiceAccountToken`.
+automountServiceAccountToken: false
 
 serviceAccount:
   # -- Whether to create the ServiceAccount.
@@ -55,6 +66,8 @@ serviceAccount:
   # -- Name of the ServiceAccount; generated from the fullname when empty.
   name: ""
   annotations: {}
+  # -- `automountServiceAccountToken` on the ServiceAccount object itself.
+  automountServiceAccountToken: false
 
 rbac:
   # -- Whether to create Role/ClusterRole and their bindings.
