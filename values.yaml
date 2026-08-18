@@ -11,7 +11,27 @@ image:
   tag: ""
   pullPolicy: IfNotPresent
 
+# -- Existing image pull secrets, e.g. `[{name: my-registry-creds}]`.
+# The secret created by `registry.create` is appended automatically.
 imagePullSecrets: []
+
+# Optionally let the chart create a `kubernetes.io/dockerconfigjson` Secret
+# holding the credentials of a private registry.
+registry:
+  # -- Name of the Secret to create; leave empty to not create any Secret.
+  secretName: ""
+  # -- Registry server, e.g. `https://index.docker.io/v1/` or `ghcr.io`.
+  server: ""
+  username: ""
+  password: ""
+  email: ""
+  # -- Raw `.dockerconfigjson` content; when set it takes precedence over
+  # server/username/password/email above.
+  dockerconfigjson: ""
+  # -- Extra annotations for the Secret.
+  annotations: {}
+  # -- Add the created Secret to the manager pod `imagePullSecrets`.
+  useAsImagePullSecret: true
 
 manager:
   # -- Extra CLI arguments passed to the manager container.

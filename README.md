@@ -34,6 +34,11 @@ upgrade or delete CRDs on `helm upgrade`/`helm uninstall`.
 | `replicaCount` | `1` | Number of controller-manager replicas |
 | `image.repository` | `ghcr.io/open-telemetry/opentelemetry-operator/opentelemetry-operator` | Operator image |
 | `image.tag` | `""` (chart appVersion) | Operator image tag |
+| `imagePullSecrets` | `[]` | Existing pull secrets, e.g. `[{name: my-creds}]` |
+| `registry.secretName` | `""` | Name of the `kubernetes.io/dockerconfigjson` Secret to create; empty = no Secret |
+| `registry.server` / `username` / `password` / `email` | `""` | Credentials used to build `.dockerconfigjson` |
+| `registry.dockerconfigjson` | `""` | Raw `.dockerconfigjson`, overrides the fields above |
+| `registry.useAsImagePullSecret` | `true` | Append the created Secret to the pod `imagePullSecrets` |
 | `manager.extraArgs` | zap logging flags | Extra CLI args for the manager |
 | `manager.extraEnv` | `[]` | Extra environment variables |
 | `manager.leaderElection.enabled` | `true` | Enable leader election |
@@ -49,3 +54,24 @@ upgrade or delete CRDs on `helm upgrade`/`helm uninstall`.
 
 See `values.yaml` for the full list (nodeSelector, tolerations, affinity,
 podAnnotations, securityContext, priorityClassName, service ports, ...).
+
+## Private registry
+
+```bash
+helm install opentelemetry-operator . \
+  --set image.repository=my-registry.example.com/opentelemetry-operator \
+  --set registry.secretName=otel-registry-creds \
+  --set registry.server=my-registry.example.com \
+  --set registry.username=robot \
+  --set registry.password='s3cr3t'
+```
+
+Setting `registry.secretName` is what triggers the creation of the
+`kubernetes.io/dockerconfigjson` Secret; it is then referenced from the manager
+pod. If the Secret already exists in the namespace, leave `registry.secretName`
+empty and use `imagePullSecrets` instead:
+
+```bash
+helm install opentelemetry-operator . \
+  --set imagePullSecrets[0].name=my-existing-creds
+```

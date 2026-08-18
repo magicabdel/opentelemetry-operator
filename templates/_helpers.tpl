@@ -82,6 +82,44 @@ Name of the webhook serving-cert Secret.
 {{- end }}
 
 {{/*
+Name of the registry credentials Secret (empty when the chart must not create one).
+*/}}
+{{- define "opentelemetry-operator.registrySecretName" -}}
+{{- .Values.registry.secretName }}
+{{- end }}
+
+{{/*
+.dockerconfigjson content for the registry credentials Secret.
+*/}}
+{{- define "opentelemetry-operator.dockerconfigjson" -}}
+{{- if .Values.registry.dockerconfigjson }}
+{{- .Values.registry.dockerconfigjson }}
+{{- else }}
+{{- $server := required "registry.server is required when registry.secretName is set" .Values.registry.server }}
+{{- $username := required "registry.username is required when registry.secretName is set" .Values.registry.username }}
+{{- $password := required "registry.password is required when registry.secretName is set" .Values.registry.password }}
+{{- $auth := dict "username" $username "password" $password "auth" (printf "%s:%s" $username $password | b64enc) }}
+{{- with .Values.registry.email }}
+{{- $_ := set $auth "email" . }}
+{{- end }}
+{{- dict "auths" (dict $server $auth) | toJson }}
+{{- end }}
+{{- end }}
+
+{{/*
+Image pull secrets: the user provided ones plus the chart-managed registry Secret.
+*/}}
+{{- define "opentelemetry-operator.imagePullSecrets" -}}
+{{- $secrets := default (list) .Values.imagePullSecrets }}
+{{- if and .Values.registry.secretName .Values.registry.useAsImagePullSecret }}
+{{- $secrets = append $secrets (dict "name" .Values.registry.secretName) }}
+{{- end }}
+{{- with $secrets }}
+{{- toYaml (uniq .) }}
+{{- end }}
+{{- end }}
+
+{{/*
 Manager image reference.
 */}}
 {{- define "opentelemetry-operator.image" -}}
