@@ -1,0 +1,16 @@
+apiVersion: v2
+name: opentelemetry-operator
+description: A Helm chart for the OpenTelemetry Operator, which manages OpenTelemetry Collectors, auto-instrumentation, OpAMP bridges and target allocators.
+type: application
+version: 0.1.0
+appVersion: "0.158.0"
+home: https://github.com/open-telemetry/opentelemetry-operator
+sources:
+  - https://github.com/open-telemetry/opentelemetry-operator
+keywords:
+  - opentelemetry
+  - operator
+  - observability
+  - tracing
+  - metrics
+  - logs

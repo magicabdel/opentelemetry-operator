@@ -1,0 +1,85 @@
+# Default values for opentelemetry-operator.
+
+nameOverride: ""
+fullnameOverride: ""
+
+replicaCount: 1
+
+image:
+  repository: ghcr.io/open-telemetry/opentelemetry-operator/opentelemetry-operator
+  # -- Defaults to the chart appVersion when empty.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+manager:
+  # -- Extra CLI arguments passed to the manager container.
+  extraArgs:
+    - --zap-log-level=info
+    - --zap-time-encoding=rfc3339nano
+  # -- Extra environment variables for the manager container.
+  extraEnv: []
+  leaderElection:
+    enabled: true
+  metrics:
+    # -- Address the metrics endpoint binds to inside the container.
+    addr: ":8443"
+    secure: true
+  # -- Enable nginx auto-instrumentation support.
+  enableNginxInstrumentation: true
+
+serviceAccount:
+  # -- Whether to create the ServiceAccount.
+  create: true
+  # -- Name of the ServiceAccount; generated from the fullname when empty.
+  name: ""
+  annotations: {}
+
+rbac:
+  # -- Whether to create Role/ClusterRole and their bindings.
+  create: true
+
+service:
+  metrics:
+    port: 8443
+  webhook:
+    port: 443
+    targetPort: 9443
+
+admissionWebhooks:
+  # -- Whether to create the Mutating/ValidatingWebhookConfigurations.
+  create: true
+  # -- Failure policy for the CRD admission webhooks.
+  failurePolicy: Fail
+  # -- Failure policy for the pod mutation (auto-instrumentation) webhook.
+  pods:
+    failurePolicy: Ignore
+  certManager:
+    # -- Use cert-manager to provision the webhook serving certificate
+    # (requires cert-manager to be installed in the cluster).
+    enabled: true
+    # -- Use a custom issuer instead of the chart-managed self-signed Issuer.
+    issuerRef: {}
+    #  kind: ClusterIssuer
+    #  name: my-issuer
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 64Mi
+  # limits:
+  #   cpu: 200m
+  #   memory: 256Mi
+
+podAnnotations: {}
+podLabels: {}
+podSecurityContext: {}
+securityContext: {}
+
+priorityClassName: ""
+terminationGracePeriodSeconds: 10
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

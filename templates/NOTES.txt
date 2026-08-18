@@ -1,0 +1,35 @@
+{{ .Chart.Name }} {{ .Chart.AppVersion }} has been installed in namespace {{ .Release.Namespace }}.
+
+Check the operator status with:
+
+  kubectl get deployment {{ include "opentelemetry-operator.fullname" . }}-controller-manager -n {{ .Release.Namespace }}
+
+{{- if .Values.admissionWebhooks.certManager.enabled }}
+
+NOTE: This chart uses cert-manager to provision the webhook serving
+certificate. Make sure cert-manager is installed in the cluster:
+https://cert-manager.io/docs/installation/
+{{- end }}
+
+To deploy a collector, create an OpenTelemetryCollector resource, e.g.:
+
+  kubectl apply -f - <<EOF
+  apiVersion: opentelemetry.io/v1beta1
+  kind: OpenTelemetryCollector
+  metadata:
+    name: simplest
+  spec:
+    config:
+      receivers:
+        otlp:
+          protocols:
+            grpc: {}
+            http: {}
+      exporters:
+        debug: {}
+      service:
+        pipelines:
+          traces:
+            receivers: [otlp]
+            exporters: [debug]
+  EOF

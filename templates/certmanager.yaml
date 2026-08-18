@@ -1,0 +1,36 @@
+{{- if .Values.admissionWebhooks.certManager.enabled }}
+{{- if not .Values.admissionWebhooks.certManager.issuerRef }}
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: {{ include "opentelemetry-operator.fullname" . }}-selfsigned-issuer
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "opentelemetry-operator.labels" . | nindent 4 }}
+spec:
+  selfSigned: {}
+---
+{{- end }}
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ include "opentelemetry-operator.fullname" . }}-serving-cert
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "opentelemetry-operator.labels" . | nindent 4 }}
+spec:
+  dnsNames:
+  - {{ include "opentelemetry-operator.webhookServiceName" . }}.{{ .Release.Namespace }}.svc
+  - {{ include "opentelemetry-operator.webhookServiceName" . }}.{{ .Release.Namespace }}.svc.cluster.local
+  issuerRef:
+    {{- if .Values.admissionWebhooks.certManager.issuerRef }}
+    {{- toYaml .Values.admissionWebhooks.certManager.issuerRef | nindent 4 }}
+    {{- else }}
+    kind: Issuer
+    name: {{ include "opentelemetry-operator.fullname" . }}-selfsigned-issuer
+    {{- end }}
+  secretName: {{ include "opentelemetry-operator.certSecretName" . }}
+  subject:
+    organizationalUnits:
+    - {{ include "opentelemetry-operator.fullname" . }}
+{{- end }}
