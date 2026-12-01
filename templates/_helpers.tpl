@@ -50,6 +50,20 @@ control-plane: controller-manager
 {{- end }}
 
 {{/*
+Name of the controller-manager Deployment.
+
+Intentionally NOT derived from the release name: operator v0.158.0's
+`operator.networkpolicy` feature gate (enabled by default) resolves the
+operator's own Deployment by the hardcoded upstream name
+"opentelemetry-operator-controller-manager" and aborts startup when it is
+missing (open-telemetry/opentelemetry-operator#5493). Keep this name fixed
+unless that gate is disabled via `manager.featureGates`.
+*/}}
+{{- define "opentelemetry-operator.managerDeploymentName" -}}
+{{- default "opentelemetry-operator-controller-manager" .Values.manager.deploymentName | trunc 63 | trimSuffix "-" }}
+{{- end }}
+
+{{/*
 Name of the ServiceAccount used by the controller manager.
 */}}
 {{- define "opentelemetry-operator.serviceAccountName" -}}

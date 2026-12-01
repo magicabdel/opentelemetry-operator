@@ -2,7 +2,7 @@
 
 Check the operator status with:
 
-  kubectl get deployment {{ include "opentelemetry-operator.fullname" . }}-controller-manager -n {{ .Release.Namespace }}
+  kubectl get deployment {{ include "opentelemetry-operator.managerDeploymentName" . }} -n {{ .Release.Namespace }}
 
 {{- if .Values.admissionWebhooks.certManager.enabled }}
 

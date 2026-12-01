@@ -1,7 +1,7 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "opentelemetry-operator.fullname" . }}-controller-manager
+  name: {{ include "opentelemetry-operator.managerDeploymentName" . }}
   namespace: {{ .Release.Namespace }}
   labels:
     {{- include "opentelemetry-operator.labels" . | nindent 4 }}
@@ -40,7 +40,11 @@ spec:
       - name: manager
         image: {{ include "opentelemetry-operator.image" . }}
         imagePullPolicy: {{ .Values.image.pullPolicy }}
-        {{- with .Values.manager.extraArgs }}
+        {{- $args := default (list) .Values.manager.extraArgs }}
+        {{- with .Values.manager.featureGates }}
+        {{- $args = append $args (printf "--feature-gates=%s" .) }}
+        {{- end }}
+        {{- with $args }}
         args:
           {{- toYaml . | nindent 8 }}
         {{- end }}

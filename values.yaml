@@ -34,6 +34,18 @@ registry:
   useAsImagePullSecret: true
 
 manager:
+  # -- Name of the controller-manager Deployment. Pinned to the upstream
+  # default and NOT derived from the release name: operator v0.158.0 (with the
+  # `operator.networkpolicy` feature gate enabled by default) looks up its own
+  # Deployment by exactly this name and crashes at startup when it does not
+  # exist (open-telemetry/opentelemetry-operator#5493). Only change this if you
+  # disable that gate via `featureGates` below.
+  deploymentName: opentelemetry-operator-controller-manager
+  # -- Value for the manager `--feature-gates` flag (comma-separated, prefix a
+  # gate with "-" to disable it). Empty = flag not passed. On 0.158.0,
+  # `-operator.networkpolicy` disables the (buggy) operator self NetworkPolicy;
+  # upstream switched it back to disabled-by-default in 0.160.0.
+  featureGates: ""
   # -- Extra CLI arguments passed to the manager container.
   extraArgs:
     - --zap-log-level=info

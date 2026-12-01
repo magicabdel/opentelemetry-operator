@@ -39,6 +39,8 @@ upgrade or delete CRDs on `helm upgrade`/`helm uninstall`.
 | `registry.server` / `username` / `password` / `email` | `""` | Credentials used to build `.dockerconfigjson` |
 | `registry.dockerconfigjson` | `""` | Raw `.dockerconfigjson`, overrides the fields above |
 | `registry.useAsImagePullSecret` | `true` | Append the created Secret to the pod `imagePullSecrets` |
+| `manager.deploymentName` | `opentelemetry-operator-controller-manager` | Controller-manager Deployment name — pinned, see note below |
+| `manager.featureGates` | `""` | Value for `--feature-gates`, e.g. `-operator.networkpolicy` |
 | `manager.extraArgs` | zap logging flags | Extra CLI args for the manager |
 | `manager.extraEnv` | `[]` | Extra environment variables |
 | `manager.leaderElection.enabled` | `true` | Enable leader election |
@@ -58,6 +60,33 @@ upgrade or delete CRDs on `helm upgrade`/`helm uninstall`.
 
 See `values.yaml` for the full list (nodeSelector, tolerations, affinity,
 podAnnotations, securityContext, priorityClassName, service ports, ...).
+
+## Deployment name is pinned (operator v0.158.0 bug)
+
+The controller-manager Deployment is always named
+`opentelemetry-operator-controller-manager`, regardless of the Helm release
+name. Operator v0.158.0 ships the `operator.networkpolicy` feature gate
+enabled by default and, when active, the manager resolves **its own Deployment
+by that hardcoded name** to set owner references on its NetworkPolicy. Any
+other name makes the manager crash right after leader election with:
+
+```
+problem running manager: deployments.apps "opentelemetry-operator-controller-manager" not found
+```
+
+See [open-telemetry/opentelemetry-operator#5493](https://github.com/open-telemetry/opentelemetry-operator/issues/5493)
+(the gate was demoted back to alpha/disabled in 0.160.0).
+
+Consequences:
+
+- Only one release of this chart can be installed per namespace.
+- Do not set `nameOverride` on 0.158.0: the operator's generated NetworkPolicy
+  selects its pods via the hardcoded label
+  `app.kubernetes.io/name: opentelemetry-operator`.
+- Alternatively disable the gate entirely (then the pinned name no longer
+  matters): `--set manager.featureGates=-operator.networkpolicy`. Consider this
+  anyway on CNIs that enforce NetworkPolicy — the 0.158.0 self-policy also
+  lacks a DNS egress rule.
 
 ## ServiceAccount token
 
